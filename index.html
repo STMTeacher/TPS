@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Do Now App</title>
+  <title>Think Pair Share Timer</title>
   <style>
     :root {
       --panel: #f8f7f1;
@@ -12,6 +12,23 @@
       --border-dark: rgba(0, 0, 0, 0.14);
       --shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
       --radius: 24px;
+
+      --bg1: #d8f3f1;
+      --bg2: #e7f7ff;
+      --bg3: #eadfff;
+      --bg4: #ffe3f1;
+
+      --cyan1: #36c7d8;
+      --cyan2: #56e0d0;
+      --blue: #4ca9ff;
+      --violet: #8f8dff;
+      --pink: #ff9bd1;
+
+      --think: #4ca9ff;
+      --pair: #8f8dff;
+      --share: #ff9bd1;
+
+      --done: #d95b5b;
     }
 
     * {
@@ -37,7 +54,7 @@
       background:
         radial-gradient(circle at top left, rgba(91, 211, 219, 0.16), transparent 28%),
         radial-gradient(circle at bottom right, rgba(39, 142, 214, 0.14), transparent 35%),
-        linear-gradient(135deg, #d8f3f1 0%, #e7f7ff 38%, #eadfff 68%, #ffe3f1 100%);
+        linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 38%, var(--bg3) 68%, var(--bg4) 100%);
     }
 
     body::before,
@@ -74,18 +91,18 @@
 
     .app-shell {
       width: min(1500px, 100%);
-      min-height: calc(100vh - 20px);
+      height: calc(100vh - 20px);
       border-radius: 30px;
       padding: 4px;
       background: linear-gradient(
         120deg,
-        #36c7d8,
-        #56e0d0,
-        #4ca9ff,
-        #8f8dff,
-        #ff9bd1,
+        var(--cyan1),
+        var(--cyan2),
+        var(--blue),
+        var(--violet),
+        var(--pink),
         #54d6e6,
-        #36c7d8
+        var(--cyan1)
       );
       background-size: 400% 400%;
       animation: shimmerFlow 7s linear infinite;
@@ -115,360 +132,411 @@
       background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(6px);
       border-radius: 26px;
-      padding: 16px;
-      min-height: calc(100vh - 28px);
+      padding: 14px;
+      height: 100%;
       display: grid;
-      grid-template-columns: 1fr 52px;
-      grid-template-rows: auto 1fr auto auto;
-      gap: 14px 14px;
+      grid-template-rows: auto auto auto 1fr auto;
+      gap: 12px;
+      overflow: hidden;
     }
 
-    .date-time-bar {
-      grid-column: 1;
-      grid-row: 1;
-      background: rgba(255, 255, 255, 0.82);
+    .title-bar {
+      background: rgba(255, 255, 255, 0.76);
       border: 1px solid rgba(0, 0, 0, 0.12);
-      border-radius: 20px;
-      padding: 16px 22px;
+      border-radius: 18px;
+      padding: 14px 18px;
       text-align: center;
-      font-size: 1.5rem;
+      font-size: 1.7rem;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.07);
+    }
+
+    .subtitle-bar {
+      background: rgba(248, 247, 241, 0.95);
+      border: 2px dashed rgba(0, 0, 0, 0.12);
+      border-radius: 18px;
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 0.98rem;
       font-weight: 700;
-      color: #111111;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+      color: var(--muted);
+    }
+
+    .stage-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stage-card {
+      border-radius: 20px;
+      padding: 14px;
+      color: #111;
+      text-align: center;
+      border: 3px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255,255,255,0.78);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+      position: relative;
+    }
+
+    .stage-card.active {
+      box-shadow: 0 16px 34px rgba(0,0,0,0.16);
+      transform: translateY(-3px) scale(1.01);
+      opacity: 1;
+    }
+
+    .stage-card.completed {
+      opacity: 0.62;
+      border-color: rgba(217, 91, 91, 0.8);
+      background: linear-gradient(135deg, rgba(217,91,91,0.14), rgba(255,255,255,0.86));
+    }
+
+    .stage-card.active.stage-think {
+      border-color: rgba(76, 169, 255, 0.95);
+      background: linear-gradient(135deg, rgba(76,169,255,0.30), rgba(255,255,255,0.94));
+    }
+
+    .stage-card.active.stage-pair {
+      border-color: rgba(143, 141, 255, 0.95);
+      background: linear-gradient(135deg, rgba(143,141,255,0.30), rgba(255,255,255,0.94));
+    }
+
+    .stage-card.active.stage-share {
+      border-color: rgba(255, 155, 209, 0.95);
+      background: linear-gradient(135deg, rgba(255,155,209,0.30), rgba(255,255,255,0.94));
+    }
+
+    .done-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: linear-gradient(135deg, #e15a5a, #b4202f);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .stage-card.completed .done-badge {
+      display: inline-block;
+    }
+
+    .stage-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .stage-time {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .stage-desc {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.25;
     }
 
     .main-layout {
-      grid-column: 1;
-      grid-row: 2;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 12px;
       min-height: 0;
-      align-items: stretch;
+      overflow: hidden;
     }
 
     .panel {
       background: rgba(255, 255, 255, 0.72);
       border: 1px solid var(--border-dark);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 16px;
       box-shadow: var(--shadow);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .left-panel {
+      display: grid;
+      grid-template-rows: auto auto auto auto 1fr;
+      gap: 12px;
       min-height: 0;
     }
 
-    .field {
-      margin-bottom: 0;
-      height: 100%;
-      display: grid;
-      grid-template-rows: auto 1fr;
-      gap: 10px;
-    }
-
-    .field-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 1.45rem;
-      font-weight: 800;
-      margin: 0;
-    }
-
-    .dictate-small {
-      border: none;
-      border-radius: 14px;
-      padding: 10px 14px;
-      min-width: 112px;
-      min-height: 44px;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      background: linear-gradient(135deg, #54d6e6, #2f9fd2);
-      color: #0c1b21;
-      box-shadow: 0 10px 24px rgba(41, 137, 175, 0.22);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .dictate-small:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 28px rgba(41, 137, 175, 0.32);
-      filter: brightness(1.03);
-    }
-
-    .dictate-small:active {
-      transform: translateY(0);
-    }
-
-    .dictate-small[disabled] {
-      cursor: not-allowed;
-      opacity: 0.65;
-      transform: none;
-    }
-
-    textarea,
-    input[type="number"] {
-      width: 100%;
-      border: 2px solid rgba(0, 0, 0, 0.16);
-      border-radius: 16px;
+    .prompt-box {
       background: var(--panel);
-      color: var(--text);
-      padding: 16px 18px;
-      font: inherit;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    textarea:focus,
-    input[type="number"]:focus {
-      border-color: #2aa7d7;
-      box-shadow: 0 0 0 4px rgba(42, 167, 215, 0.16);
-    }
-
-    textarea {
-      resize: none;
-      overflow: hidden;
-      display: block;
-      height: 100%;
-      min-height: 100%;
-    }
-
-    #learningQuestion {
-      font-size: 2.45rem;
-      font-weight: 700;
-      line-height: 1.24;
-    }
-
-    #activityInstructions {
-      font-size: 2.15rem;
-      line-height: 1.42;
-    }
-
-    #learningQuestion::placeholder,
-    #activityInstructions::placeholder {
-      font-size: 1.5rem;
-    }
-
-    .timer-bar-outer {
-      grid-column: 2;
-      grid-row: 1 / 5;
-      position: relative;
-      border-radius: 22px;
-      border: 2px solid rgba(0, 0, 0, 0.14);
-      background: rgba(248, 247, 241, 0.9);
-      overflow: hidden;
-      min-height: 100%;
-      height: 100%;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
-    }
-
-    .timer-bar-fill {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 100%;
-      background: linear-gradient(
-        180deg,
-        #79e5d9 0%,
-        #58d2df 35%,
-        #39b8df 65%,
-        #2b98d4 100%
-      );
-      transition: height 0.35s linear;
-    }
-
-    .timer-bar-fill.warning {
-      background: linear-gradient(
-        180deg,
-        #ffe38a 0%,
-        #ffc85a 50%,
-        #ff9f43 100%
-      );
-    }
-
-    .timer-bar-fill.danger {
-      background: linear-gradient(
-        180deg,
-        #ffb3a8 0%,
-        #ff7d73 55%,
-        #f04f4f 100%
-      );
-    }
-
-    .timer-bar-glass {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.24) 0%,
-        rgba(255, 255, 255, 0.08) 25%,
-        rgba(255, 255, 255, 0.02) 55%,
-        rgba(0, 0, 0, 0.04) 100%
-      );
-      pointer-events: none;
-    }
-
-    .bottom-timer-panel {
-      grid-column: 1;
-      grid-row: 3;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid var(--border-dark);
-      border-radius: var(--radius);
+      border: 2px solid rgba(0, 0, 0, 0.12);
+      border-radius: 20px;
       padding: 18px;
-      box-shadow: var(--shadow);
+      min-height: 120px;
       display: grid;
-      grid-template-columns: 1.2fr 1.4fr 1fr;
-      gap: 16px;
-      align-items: center;
-    }
-
-    .timer-display-wrap {
-      background: var(--panel);
-      border: 2px solid rgba(0, 0, 0, 0.14);
-      border-radius: 22px;
-      padding: 18px 22px;
+      align-content: center;
       text-align: center;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .timer-display-wrap.warning-flash {
-      animation: lastThirtyFlash 0.85s ease-in-out infinite;
-    }
-
-    .timer-label {
-      font-size: 0.98rem;
+    .prompt-label {
+      font-size: 1rem;
       color: var(--muted);
+      font-weight: 700;
       margin-bottom: 8px;
     }
 
-    .timer-display {
-      font-size: clamp(3.2rem, 7vw, 5.9rem);
+    .prompt-text {
+      font-size: clamp(1.9rem, 4vw, 3.2rem);
       font-weight: 800;
-      letter-spacing: 0.04em;
+      line-height: 1.12;
+    }
+
+    .digital-timer {
+      background: var(--panel);
+      border: 2px solid rgba(0, 0, 0, 0.12);
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: center;
+      font-size: clamp(3.2rem, 8vw, 6.2rem);
+      font-weight: 800;
       line-height: 1;
     }
 
-    .timer-middle {
+    .bar-wrap {
       display: grid;
-      gap: 12px;
-      align-content: center;
+      gap: 8px;
     }
 
-    .preset-row {
+    .bar-label {
+      text-align: center;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .countdown-bar-outer {
+      position: relative;
+      height: 28px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(248, 247, 241, 0.95);
+      border: 2px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .countdown-bar-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 100%;
+      background: linear-gradient(90deg, #79e5d9 0%, #39b8df 65%, #2b98d4 100%);
+      transition: width 0.2s linear, background 0.2s linear;
+    }
+
+    .countdown-bar-fill.think {
+      background: linear-gradient(90deg, #8bd3ff 0%, #4ca9ff 100%);
+    }
+
+    .countdown-bar-fill.pair {
+      background: linear-gradient(90deg, #c6b9ff 0%, #8f8dff 100%);
+    }
+
+    .countdown-bar-fill.share {
+      background: linear-gradient(90deg, #ffc3e3 0%, #ff9bd1 100%);
+    }
+
+    .adjust-row {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
     }
 
-    .control-row {
+    .adjust-card {
+      background: var(--panel);
+      border: 2px solid rgba(0, 0, 0, 0.12);
+      border-radius: 18px;
+      padding: 10px;
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: 48px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
     }
 
-    .button,
-    .timer-button {
+    .adjust-label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .adjust-time {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .mini-btn {
       border: none;
-      border-radius: 16px;
+      border-radius: 12px;
+      min-height: 42px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ffffff, #eef7f9);
+      box-shadow: 0 8px 18px rgba(41, 137, 175, 0.12);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .mini-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(41, 137, 175, 0.18);
+      filter: brightness(1.02);
+    }
+
+    .controls {
+      display: grid;
+      gap: 10px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+    }
+
+    .button {
+      border: none;
+      border-radius: 14px;
       font: inherit;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
       white-space: nowrap;
-      padding: 14px 18px;
+      padding: 12px 12px;
       background: linear-gradient(135deg, #54d6e6, #2f9fd2);
       color: #0c1b21;
-      box-shadow: 0 10px 24px rgba(41, 137, 175, 0.28);
+      box-shadow: 0 8px 18px rgba(41, 137, 175, 0.24);
       width: 100%;
-      min-height: 56px;
+      min-height: 48px;
+      font-size: 0.92rem;
     }
 
-    .button:hover,
-    .timer-button:hover {
+    .button:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 28px rgba(41, 137, 175, 0.34);
+      box-shadow: 0 12px 24px rgba(41, 137, 175, 0.28);
       filter: brightness(1.03);
     }
 
-    .button:active,
-    .timer-button:active {
+    .button:active {
       transform: translateY(0);
     }
 
-    .button[disabled],
-    .timer-button[disabled] {
-      cursor: not-allowed;
-      opacity: 0.65;
-      transform: none;
-    }
-
-    .secondary {
+    .button.secondary {
       background: linear-gradient(135deg, #cfeef1, #9edbe8);
     }
 
-    .danger {
+    .button.danger {
       background: linear-gradient(135deg, #e15a5a, #b4202f, #7f1321);
       color: #ffffff;
     }
 
-    .status-box {
+    .button.stage-think-btn {
+      background: linear-gradient(135deg, #8bd3ff, #4ca9ff);
+    }
+
+    .button.stage-pair-btn {
+      background: linear-gradient(135deg, #c6b9ff, #8f8dff);
+    }
+
+    .button.stage-share-btn {
+      background: linear-gradient(135deg, #ffc3e3, #ff9bd1);
+    }
+
+    .right-panel {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 10px;
+      min-height: 0;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .info-card {
+      background: var(--panel);
+      border: 2px solid rgba(0, 0, 0, 0.12);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .info-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .info-card p,
+    .info-card li {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.35;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .info-card ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .phase-display {
+      text-align: center;
+      padding: 18px;
+      border-radius: 18px;
+      border: 3px solid rgba(0, 0, 0, 0.10);
+      background: rgba(255,255,255,0.75);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .phase-display.think {
+      border-color: rgba(76, 169, 255, 0.75);
+      background: linear-gradient(135deg, rgba(76,169,255,0.16), rgba(255,255,255,0.88));
+      box-shadow: 0 12px 24px rgba(76, 169, 255, 0.12);
+    }
+
+    .phase-display.pair {
+      border-color: rgba(143, 141, 255, 0.75);
+      background: linear-gradient(135deg, rgba(143,141,255,0.16), rgba(255,255,255,0.88));
+      box-shadow: 0 12px 24px rgba(143, 141, 255, 0.12);
+    }
+
+    .phase-display.share {
+      border-color: rgba(255, 155, 209, 0.75);
+      background: linear-gradient(135deg, rgba(255,155,209,0.16), rgba(255,255,255,0.88));
+      box-shadow: 0 12px 24px rgba(255, 155, 209, 0.12);
+    }
+
+    .phase-name {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .phase-instruction {
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .teacher-tip {
       background: rgba(248, 247, 241, 0.95);
       border: 2px dashed rgba(0, 0, 0, 0.15);
       border-radius: 18px;
-      padding: 10px 12px;
-      line-height: 1.2;
-      min-height: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: 0.78rem;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      line-height: 1.35;
       color: var(--muted);
-    }
-
-    .shortcut-bar {
-      grid-column: 1;
-      grid-row: 4;
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-      align-items: stretch;
-    }
-
-    .shortcut-item {
-      background: rgba(248, 247, 241, 0.95);
-      border: 2px dashed rgba(0, 0, 0, 0.12);
-      border-radius: 16px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-align: center;
-      min-height: 58px;
-      font-size: 0.92rem;
-    }
-
-    .kbd {
-      min-width: 34px;
-      text-align: center;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: #ffffff;
-      border: 1px solid rgba(0, 0, 0, 0.15);
-      box-shadow: inset 0 -1px 0 rgba(0,0,0,0.08);
       font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .flash {
-      animation: pulseAlert 0.9s ease-in-out 3;
+      text-align: center;
     }
 
     @keyframes shimmerFlow {
@@ -499,97 +567,53 @@
       100% { transform: translate3d(3%, 2%, 0) scale(1.1); }
     }
 
-    @keyframes pulseAlert {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.02); }
-    }
-
-    @keyframes lastThirtyFlash {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(255, 128, 128, 0.00);
-        background: rgba(248, 247, 241, 1);
-      }
-      50% {
-        box-shadow: 0 0 0 8px rgba(255, 128, 128, 0.16);
-        background: rgba(255, 239, 239, 1);
+    @media (max-width: 1200px) {
+      .action-row {
+        grid-template-columns: repeat(4, 1fr);
       }
     }
 
-    @media (max-width: 1250px) {
-      .bottom-timer-panel {
-        grid-template-columns: 1fr;
+    @media (max-width: 1100px) {
+      body {
+        overflow: auto;
       }
 
-      .shortcut-bar {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    @media (max-width: 1000px) {
-      .main-layout {
-        grid-template-columns: 1fr;
+      .app-shell {
+        height: auto;
+        min-height: calc(100vh - 16px);
       }
 
       .app-frame {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto 1fr auto auto;
-      }
-
-      .date-time-bar {
-        grid-column: 1;
-        grid-row: 1;
+        height: auto;
+        min-height: calc(100vh - 16px);
+        overflow: visible;
       }
 
       .main-layout {
-        grid-column: 1;
-        grid-row: 2;
+        grid-template-columns: 1fr;
       }
 
-      .timer-bar-outer {
-        grid-column: 1;
-        grid-row: 3;
-        min-height: 160px;
-      }
-
-      .bottom-timer-panel {
-        grid-column: 1;
-        grid-row: 4;
-      }
-
-      .shortcut-bar {
-        grid-column: 1;
-        grid-row: 5;
+      .right-panel {
+        overflow: visible;
       }
     }
 
     @media (max-width: 800px) {
-      body {
-        padding: 8px;
-      }
-
-      .question-row,
-      .activity-row {
+      .stage-row,
+      .adjust-row {
         grid-template-columns: 1fr;
       }
 
-      .preset-row {
-        grid-template-columns: 1fr 1fr 1fr;
-      }
-
-      .control-row {
+      .action-row {
         grid-template-columns: 1fr 1fr;
       }
 
-      .shortcut-bar {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      #learningQuestion {
-        font-size: 1.9rem;
-      }
-
-      #activityInstructions {
+      .prompt-text {
         font-size: 1.7rem;
+      }
+
+      .digital-timer {
+        font-size: 3rem;
       }
     }
   </style>
@@ -597,515 +621,402 @@
 <body>
   <div class="app-shell">
     <div class="app-frame">
-      <div class="date-time-bar" id="dateTimeBar">Tuesday the 14th of April 2026 • 09:00</div>
+      <div class="title-bar">Think–Pair–Share Timer</div>
+
+      <div class="subtitle-bar">
+        Think independently, discuss with a partner, then be ready to share your best idea with the group.
+      </div>
+
+      <div class="stage-row">
+        <div class="stage-card stage-think active" id="thinkCard">
+          <div class="done-badge">Done</div>
+          <div class="stage-title">Think</div>
+          <div class="stage-time" id="thinkTimeLabel">00:30</div>
+          <div class="stage-desc">Silent thinking time. Form your own answer first.</div>
+        </div>
+
+        <div class="stage-card stage-pair" id="pairCard">
+          <div class="done-badge">Done</div>
+          <div class="stage-title">Pair</div>
+          <div class="stage-time" id="pairTimeLabel">01:00</div>
+          <div class="stage-desc">Discuss your ideas with a partner. Compare and improve.</div>
+        </div>
+
+        <div class="stage-card stage-share" id="shareCard">
+          <div class="done-badge">Done</div>
+          <div class="stage-title">Share</div>
+          <div class="stage-time" id="shareTimeLabel">00:45</div>
+          <div class="stage-desc">Be ready to explain clearly to the class or group.</div>
+        </div>
+      </div>
 
       <main class="main-layout">
-        <section class="panel">
-          <div class="field">
-            <div class="field-top">
-              <label for="learningQuestion">Learning Question</label>
-              <button class="dictate-small" id="dictateQuestionButton" type="button">🎤 Dictate</button>
+        <section class="panel left-panel">
+          <div class="prompt-box">
+            <div class="prompt-label">Current Stage</div>
+            <div class="prompt-text" id="stagePromptText">Ready to begin</div>
+          </div>
+
+          <div class="digital-timer" id="digitalTimer">02:15</div>
+
+          <div class="bar-wrap">
+            <div class="bar-label">Time remaining in this stage</div>
+            <div class="countdown-bar-outer">
+              <div class="countdown-bar-fill think" id="countdownBarFill"></div>
             </div>
-            <textarea
-              id="learningQuestion"
-              placeholder="Type the learning question here"
-              aria-label="Learning question"
-            ></textarea>
+          </div>
+
+          <div class="adjust-row">
+            <div class="adjust-card">
+              <button class="mini-btn" id="thinkMinusButton" type="button">−</button>
+              <div>
+                <div class="adjust-label">Think</div>
+                <div class="adjust-time" id="thinkAdjustLabel">00:30</div>
+              </div>
+              <button class="mini-btn" id="thinkPlusButton" type="button">+</button>
+            </div>
+
+            <div class="adjust-card">
+              <button class="mini-btn" id="pairMinusButton" type="button">−</button>
+              <div>
+                <div class="adjust-label">Pair</div>
+                <div class="adjust-time" id="pairAdjustLabel">01:00</div>
+              </div>
+              <button class="mini-btn" id="pairPlusButton" type="button">+</button>
+            </div>
+
+            <div class="adjust-card">
+              <button class="mini-btn" id="shareMinusButton" type="button">−</button>
+              <div>
+                <div class="adjust-label">Share</div>
+                <div class="adjust-time" id="shareAdjustLabel">00:45</div>
+              </div>
+              <button class="mini-btn" id="sharePlusButton" type="button">+</button>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div class="action-row">
+              <button class="button" id="startSequenceButton" type="button">Start TPS</button>
+              <button class="button stage-think-btn" id="jumpThinkButton" type="button">Think</button>
+              <button class="button stage-pair-btn" id="jumpPairButton" type="button">Pair</button>
+              <button class="button stage-share-btn" id="jumpShareButton" type="button">Share</button>
+              <button class="button secondary" id="pauseButton" type="button">Pause</button>
+              <button class="button secondary" id="skipButton" type="button">Skip Stage</button>
+              <button class="button secondary" id="resetButton" type="button">Reset</button>
+              <button class="button danger" id="stopSoundButton" type="button">Stop Sound</button>
+            </div>
           </div>
         </section>
 
-        <section class="panel">
-          <div class="field">
-            <div class="field-top">
-              <label for="activityInstructions">Activity Instructions</label>
-              <button class="dictate-small" id="dictateActivityButton" type="button">🎤 Dictate</button>
+        <aside class="panel right-panel">
+          <div class="phase-display think" id="phaseDisplay">
+            <div class="phase-name" id="phaseName">Think</div>
+            <div class="phase-instruction" id="phaseInstruction">
+              Read the prompt. Think independently. Build your own answer before discussing it.
             </div>
-            <textarea
-              id="activityInstructions"
-              placeholder="Type the do now task or activity instructions here"
-              aria-label="Activity instructions"
-            ></textarea>
           </div>
-        </section>
+
+          <div class="info-card">
+            <h3>What pupils should do</h3>
+            <ul>
+              <li><strong>Think:</strong> work silently and decide on your own best response.</li>
+              <li><strong>Pair:</strong> compare ideas, challenge each other, and improve your answer.</li>
+              <li><strong>Share:</strong> be ready to explain clearly, justify your thinking, and speak to the group.</li>
+            </ul>
+          </div>
+
+          <div class="info-card">
+            <h3>Why it works</h3>
+            <ul>
+              <li>It gives every pupil thinking time before anyone speaks.</li>
+              <li>It increases participation, not just from the most confident pupils.</li>
+              <li>It improves the quality of answers before whole-class discussion.</li>
+            </ul>
+          </div>
+
+          <div class="teacher-tip" id="teacherTip">
+            Teacher tip: circulate during Pair, listen for strong answers, then use Share to lift the best thinking into the whole class.
+          </div>
+        </aside>
       </main>
-
-      <aside class="timer-bar-outer" aria-hidden="true">
-        <div class="timer-bar-fill" id="timerBarFill"></div>
-        <div class="timer-bar-glass"></div>
-      </aside>
-
-      <section class="bottom-timer-panel">
-        <div class="timer-display-wrap" id="timerDisplayWrap">
-          <div class="timer-label">Time Remaining</div>
-          <div class="timer-display" id="timerDisplay">05:00</div>
-        </div>
-
-        <div class="timer-middle">
-          <div>
-            <label for="minutesInput">Minutes</label>
-            <input
-              type="number"
-              id="minutesInput"
-              min="1"
-              max="120"
-              value="5"
-              aria-label="Timer minutes"
-            />
-          </div>
-
-          <div class="preset-row">
-            <button class="button secondary preset-btn" data-minutes="1" type="button">1m</button>
-            <button class="button secondary preset-btn" data-minutes="2" type="button">2m</button>
-            <button class="button secondary preset-btn" data-minutes="5" type="button">5m</button>
-            <button class="button secondary preset-btn" data-minutes="10" type="button">10m</button>
-            <button class="button secondary preset-btn" data-minutes="15" type="button">15m</button>
-          </div>
-
-          <div class="control-row">
-            <button class="timer-button" id="startTimer" type="button">Start</button>
-            <button class="timer-button secondary" id="pauseTimer" type="button">Pause</button>
-            <button class="timer-button secondary" id="resetTimer" type="button">Reset</button>
-            <button class="timer-button danger" id="stopBeep" type="button">Stop</button>
-          </div>
-        </div>
-
-        <div class="status-box" id="timerStatus">
-          Timer is ready. Set the minutes and press start.
-        </div>
-      </section>
-
-      <div class="shortcut-bar">
-        <div class="shortcut-item"><span class="kbd">Space</span><span>Start / Pause</span></div>
-        <div class="shortcut-item"><span class="kbd">R</span><span>Reset timer</span></div>
-        <div class="shortcut-item"><span class="kbd">1</span><span>1 min</span></div>
-        <div class="shortcut-item"><span class="kbd">2</span><span>2 mins</span></div>
-        <div class="shortcut-item"><span class="kbd">5</span><span>5 mins</span></div>
-        <div class="shortcut-item"><span class="kbd">F</span><span>Full screen</span></div>
-      </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "do_now_app_state_v6";
-
-    const learningQuestion = document.getElementById('learningQuestion');
-    const activityInstructions = document.getElementById('activityInstructions');
-
-    const dictateQuestionButton = document.getElementById('dictateQuestionButton');
-    const dictateActivityButton = document.getElementById('dictateActivityButton');
-
-    const minutesInput = document.getElementById('minutesInput');
-    const timerDisplay = document.getElementById('timerDisplay');
-    const timerDisplayWrap = document.getElementById('timerDisplayWrap');
-    const timerStatus = document.getElementById('timerStatus');
-    const timerBarFill = document.getElementById('timerBarFill');
-
-    const startTimerButton = document.getElementById('startTimer');
-    const pauseTimerButton = document.getElementById('pauseTimer');
-    const resetTimerButton = document.getElementById('resetTimer');
-    const stopBeepButton = document.getElementById('stopBeep');
-
-    const dateTimeBar = document.getElementById('dateTimeBar');
-    const presetButtons = document.querySelectorAll('.preset-btn');
-
-    let totalSeconds = parseInt(minutesInput.value, 10) * 60;
-    let remainingSeconds = totalSeconds;
-    let timerInterval = null;
-    let isRunning = false;
-    let audioContext = null;
-    let beepInterval = null;
-    let oneMinuteWarningPlayed = false;
-    let lastTenSecondPlayed = new Set();
-
-    function saveState() {
-      const state = {
-        learningQuestion: learningQuestion.value,
-        activityInstructions: activityInstructions.value,
-        minutesInput: minutesInput.value,
-        remainingSeconds,
-        totalSeconds
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const state = JSON.parse(raw);
-
-        if (typeof state.learningQuestion === 'string') learningQuestion.value = state.learningQuestion;
-        if (typeof state.activityInstructions === 'string') activityInstructions.value = state.activityInstructions;
-        if (typeof state.minutesInput !== 'undefined') minutesInput.value = state.minutesInput;
-        if (typeof state.totalSeconds === 'number' && state.totalSeconds > 0) totalSeconds = state.totalSeconds;
-        if (typeof state.remainingSeconds === 'number' && state.remainingSeconds >= 0) remainingSeconds = state.remainingSeconds;
-      } catch (error) {}
-    }
-
-    function getOrdinal(day) {
-      if (day > 3 && day < 21) return 'th';
-      switch (day % 10) {
-        case 1: return 'st';
-        case 2: return 'nd';
-        case 3: return 'rd';
-        default: return 'th';
+    const STAGES = [
+      {
+        key: "think",
+        label: "Think",
+        instruction: "Read the prompt. Think independently. Build your own answer before discussing it.",
+        cardId: "thinkCard"
+      },
+      {
+        key: "pair",
+        label: "Pair",
+        instruction: "Discuss your ideas with a partner. Compare, challenge, and improve your answer.",
+        cardId: "pairCard"
+      },
+      {
+        key: "share",
+        label: "Share",
+        instruction: "Be ready to explain your answer clearly to the group or class.",
+        cardId: "shareCard"
       }
-    }
+    ];
 
-    function updateDateTime() {
-      const now = new Date();
-      const weekday = now.toLocaleDateString('en-GB', { weekday: 'long' });
-      const month = now.toLocaleDateString('en-GB', { month: 'long' });
-      const year = now.getFullYear();
-      const day = now.getDate();
-      const time = now.toLocaleTimeString('en-GB', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
+    const state = {
+      durations: { think: 30, pair: 60, share: 45 },
+      stageIndex: 0,
+      remaining: 30,
+      interval: null,
+      running: false,
+      audioContext: null,
+      alarmInterval: null
+    };
 
-      dateTimeBar.textContent = `${weekday} the ${day}${getOrdinal(day)} of ${month} ${year} • ${time}`;
-    }
+    const thinkTimeLabel = document.getElementById("thinkTimeLabel");
+    const pairTimeLabel = document.getElementById("pairTimeLabel");
+    const shareTimeLabel = document.getElementById("shareTimeLabel");
 
-    function formatTime(seconds) {
+    const thinkAdjustLabel = document.getElementById("thinkAdjustLabel");
+    const pairAdjustLabel = document.getElementById("pairAdjustLabel");
+    const shareAdjustLabel = document.getElementById("shareAdjustLabel");
+
+    const digitalTimer = document.getElementById("digitalTimer");
+    const stagePromptText = document.getElementById("stagePromptText");
+    const countdownBarFill = document.getElementById("countdownBarFill");
+
+    const phaseDisplay = document.getElementById("phaseDisplay");
+    const phaseName = document.getElementById("phaseName");
+    const phaseInstruction = document.getElementById("phaseInstruction");
+
+    const startSequenceButton = document.getElementById("startSequenceButton");
+    const pauseButton = document.getElementById("pauseButton");
+    const skipButton = document.getElementById("skipButton");
+    const resetButton = document.getElementById("resetButton");
+    const stopSoundButton = document.getElementById("stopSoundButton");
+
+    const jumpThinkButton = document.getElementById("jumpThinkButton");
+    const jumpPairButton = document.getElementById("jumpPairButton");
+    const jumpShareButton = document.getElementById("jumpShareButton");
+
+    const thinkMinusButton = document.getElementById("thinkMinusButton");
+    const thinkPlusButton = document.getElementById("thinkPlusButton");
+    const pairMinusButton = document.getElementById("pairMinusButton");
+    const pairPlusButton = document.getElementById("pairPlusButton");
+    const shareMinusButton = document.getElementById("shareMinusButton");
+    const sharePlusButton = document.getElementById("sharePlusButton");
+
+    function formatSeconds(seconds) {
       const mins = Math.floor(seconds / 60);
       const secs = seconds % 60;
-      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
     }
 
-    function updateDisplay() {
-      timerDisplay.textContent = formatTime(remainingSeconds);
+    function updateStageLabels() {
+      thinkTimeLabel.textContent = formatSeconds(state.durations.think);
+      pairTimeLabel.textContent = formatSeconds(state.durations.pair);
+      shareTimeLabel.textContent = formatSeconds(state.durations.share);
+
+      thinkAdjustLabel.textContent = formatSeconds(state.durations.think);
+      pairAdjustLabel.textContent = formatSeconds(state.durations.pair);
+      shareAdjustLabel.textContent = formatSeconds(state.durations.share);
     }
 
-    function updateTimerBar() {
-      const ratio = totalSeconds > 0 ? remainingSeconds / totalSeconds : 0;
-      const percentage = Math.max(0, Math.min(100, ratio * 100));
-      timerBarFill.style.height = `${percentage}%`;
+    function updateStageCards() {
+      STAGES.forEach((stage, index) => {
+        const card = document.getElementById(stage.cardId);
+        card.classList.remove("active", "completed");
 
-      timerBarFill.classList.remove('warning', 'danger');
-      if (percentage <= 25) {
-        timerBarFill.classList.add('danger');
-      } else if (percentage <= 50) {
-        timerBarFill.classList.add('warning');
+        if (index < state.stageIndex) {
+          card.classList.add("completed");
+        } else if (index === state.stageIndex) {
+          card.classList.add("active", `stage-${stage.key}`);
+        }
+      });
+    }
+
+    function updateMainDisplay() {
+      const stage = STAGES[state.stageIndex];
+      digitalTimer.textContent = formatSeconds(state.remaining);
+      stagePromptText.textContent = stage.label;
+      phaseName.textContent = stage.label;
+      phaseInstruction.textContent = stage.instruction;
+
+      phaseDisplay.classList.remove("think", "pair", "share");
+      phaseDisplay.classList.add(stage.key);
+
+      const total = state.durations[stage.key];
+      const ratio = total > 0 ? Math.max(0, Math.min(1, state.remaining / total)) : 0;
+      countdownBarFill.style.width = `${ratio * 100}%`;
+      countdownBarFill.classList.remove("think", "pair", "share");
+      countdownBarFill.classList.add(stage.key);
+
+      updateStageCards();
+    }
+
+    function stopSequence() {
+      if (state.interval) {
+        clearInterval(state.interval);
+        state.interval = null;
       }
-    }
-
-    function updateLastThirtyWarning() {
-      if (isRunning && remainingSeconds <= 30 && remainingSeconds > 0) {
-        timerDisplayWrap.classList.add('warning-flash');
-      } else {
-        timerDisplayWrap.classList.remove('warning-flash');
-      }
-    }
-
-    function syncTimerFromInput() {
-      const minutes = Math.max(1, Math.min(120, parseInt(minutesInput.value, 10) || 5));
-      minutesInput.value = minutes;
-      totalSeconds = minutes * 60;
-      remainingSeconds = totalSeconds;
-      oneMinuteWarningPlayed = false;
-      lastTenSecondPlayed.clear();
-      updateDisplay();
-      updateTimerBar();
-      updateLastThirtyWarning();
-      timerStatus.textContent = `Timer set for ${minutes} minute${minutes === 1 ? '' : 's'}.`;
-      timerDisplayWrap.classList.remove('flash');
-      saveState();
-    }
-
-    function stopTimerInterval() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-      isRunning = false;
-      updateLastThirtyWarning();
+      state.running = false;
     }
 
     function ensureAudioContext() {
-      if (!audioContext) {
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      if (!state.audioContext) {
+        state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
       }
-      if (audioContext.state === 'suspended') {
-        audioContext.resume();
+      if (state.audioContext.state === "suspended") {
+        state.audioContext.resume();
       }
     }
 
-    function playTone(frequency, duration, volume = 0.18, type = 'sine') {
+    function playTone(frequency, duration, volume = 0.18, type = "sine") {
       ensureAudioContext();
 
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
+      const oscillator = state.audioContext.createOscillator();
+      const gainNode = state.audioContext.createGain();
 
       oscillator.type = type;
-      oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
-      gainNode.gain.setValueAtTime(0.0001, audioContext.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(volume, audioContext.currentTime + 0.01);
-      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + duration);
+      oscillator.frequency.setValueAtTime(frequency, state.audioContext.currentTime);
+      gainNode.gain.setValueAtTime(0.0001, state.audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(volume, state.audioContext.currentTime + 0.01);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, state.audioContext.currentTime + duration);
 
       oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
+      gainNode.connect(state.audioContext.destination);
 
       oscillator.start();
-      oscillator.stop(audioContext.currentTime + duration + 0.02);
+      oscillator.stop(state.audioContext.currentTime + duration + 0.02);
     }
 
-    function playOneMinuteWarning() {
-      playTone(740, 0.18, 0.12, 'triangle');
-      setTimeout(() => playTone(740, 0.18, 0.12, 'triangle'), 260);
+    function playStageChangeSound() {
+      playTone(740, 0.14, 0.11, "triangle");
+      setTimeout(() => playTone(880, 0.16, 0.14, "triangle"), 180);
     }
 
-    function playLastTenTick() {
-      playTone(980, 0.08, 0.10, 'square');
+    function playFinalAlarm() {
+      stopAlarm();
+      playTone(880, 0.24, 0.18, "sine");
+      state.alarmInterval = setInterval(() => {
+        playTone(880, 0.24, 0.18, "sine");
+      }, 850);
     }
 
-    function createEndAlarmBeep() {
-      playTone(880, 0.24, 0.2, 'sine');
-    }
-
-    function startBeeping() {
-      stopBeeping();
-      createEndAlarmBeep();
-      beepInterval = setInterval(createEndAlarmBeep, 900);
-    }
-
-    function stopBeeping() {
-      if (beepInterval) {
-        clearInterval(beepInterval);
-        beepInterval = null;
+    function stopAlarm() {
+      if (state.alarmInterval) {
+        clearInterval(state.alarmInterval);
+        state.alarmInterval = null;
       }
     }
 
-    function startTimer() {
-      if (isRunning) return;
+    function setStage(index) {
+      stopSequence();
+      stopAlarm();
+      state.stageIndex = index;
+      const stage = STAGES[state.stageIndex];
+      state.remaining = state.durations[stage.key];
+      updateMainDisplay();
+    }
 
-      if (remainingSeconds <= 0) {
-        syncTimerFromInput();
+    function nextStage() {
+      stopAlarm();
+
+      if (state.stageIndex < STAGES.length - 1) {
+        state.stageIndex += 1;
+        const stage = STAGES[state.stageIndex];
+        state.remaining = state.durations[stage.key];
+        playStageChangeSound();
+        updateMainDisplay();
+      } else {
+        stopSequence();
+        state.stageIndex = STAGES.length - 1;
+        state.remaining = 0;
+        updateMainDisplay();
+        stagePromptText.textContent = "Finished";
+        phaseName.textContent = "Finished";
+        phaseInstruction.textContent = "Think–Pair–Share complete. Bring the class back together.";
+        updateStageCards();
+        STAGES.forEach((stage, index) => {
+          if (index <= state.stageIndex) {
+            document.getElementById(stage.cardId).classList.add("completed");
+          }
+        });
+        playFinalAlarm();
       }
+    }
 
-      stopBeeping();
-      isRunning = true;
-      timerStatus.textContent = 'Timer is running.';
-      updateLastThirtyWarning();
-      saveState();
+    function startSequence() {
+      if (state.running) return;
+      stopAlarm();
+      state.running = true;
 
-      timerInterval = setInterval(() => {
-        if (remainingSeconds > 0) {
-          remainingSeconds -= 1;
-          updateDisplay();
-          updateTimerBar();
-          updateLastThirtyWarning();
-
-          if (remainingSeconds === 60 && !oneMinuteWarningPlayed) {
-            playOneMinuteWarning();
-            oneMinuteWarningPlayed = true;
-            timerStatus.textContent = 'One minute remaining.';
-          }
-
-          if (remainingSeconds <= 10 && remainingSeconds > 0 && !lastTenSecondPlayed.has(remainingSeconds)) {
-            playLastTenTick();
-            lastTenSecondPlayed.add(remainingSeconds);
-          }
-
-          saveState();
+      state.interval = setInterval(() => {
+        if (state.remaining > 0) {
+          state.remaining -= 1;
+          updateMainDisplay();
         }
 
-        if (remainingSeconds <= 0) {
-          stopTimerInterval();
-          timerStatus.textContent = 'Time is up.';
-          timerDisplayWrap.classList.add('flash');
-          updateTimerBar();
-          updateLastThirtyWarning();
-          startBeeping();
-          saveState();
+        if (state.remaining <= 0) {
+          nextStage();
         }
       }, 1000);
     }
 
-    function pauseTimer() {
-      if (!isRunning) return;
-      stopTimerInterval();
-      timerStatus.textContent = 'Timer paused.';
-      saveState();
+    function pauseSequence() {
+      stopSequence();
     }
 
-    function resetTimer() {
-      stopTimerInterval();
-      stopBeeping();
-      syncTimerFromInput();
-      timerStatus.textContent = 'Timer reset.';
-      saveState();
+    function resetSequence() {
+      stopSequence();
+      stopAlarm();
+      state.stageIndex = 0;
+      state.remaining = state.durations.think;
+      updateMainDisplay();
     }
 
-    async function enterFullScreen() {
-      if (!document.fullscreenElement) {
-        try {
-          await document.documentElement.requestFullscreen();
-        } catch (error) {
-          timerStatus.textContent = 'Full screen was blocked by the browser.';
-        }
+    function skipStage() {
+      stopSequence();
+      nextStage();
+      if (phaseName.textContent !== "Finished") {
+        startSequence();
       }
     }
 
-    function getQuestionConfig() {
-      return { max: 48, min: 18, step: 1, lineHeight: 1.22 };
-    }
+    function adjustStage(stageKey, delta) {
+      const nextValue = Math.max(15, state.durations[stageKey] + delta);
+      state.durations[stageKey] = nextValue;
 
-    function getActivityConfig() {
-      return { max: 40, min: 16, step: 1, lineHeight: 1.38 };
-    }
-
-    function autoFitText(element, options) {
-      const { max, min, step, lineHeight } = options;
-      element.style.fontSize = `${max}px`;
-      element.style.lineHeight = lineHeight;
-
-      while (element.scrollHeight > element.clientHeight + 2 && parseFloat(element.style.fontSize) > min) {
-        const current = parseFloat(element.style.fontSize);
-        element.style.fontSize = `${current - step}px`;
-      }
-    }
-
-    function refreshAutoFit() {
-      autoFitText(learningQuestion, getQuestionConfig());
-      autoFitText(activityInstructions, getActivityConfig());
-    }
-
-    function applyPreset(minutes) {
-      minutesInput.value = minutes;
-      syncTimerFromInput();
-      timerStatus.textContent = `Timer preset applied: ${minutes} minute${minutes === 1 ? '' : 's'}.`;
-    }
-
-    function handleKeyboardShortcuts(event) {
-      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-      const isTyping = activeTag === 'textarea' || activeTag === 'input';
-
-      if (event.key === ' ' && !isTyping) {
-        event.preventDefault();
-        if (isRunning) pauseTimer();
-        else startTimer();
-        return;
+      const currentStage = STAGES[state.stageIndex];
+      if (currentStage.key === stageKey && !state.running) {
+        state.remaining = nextValue;
       }
 
-      if (isTyping && !event.altKey && !event.ctrlKey && !event.metaKey) return;
-
-      const key = event.key.toLowerCase();
-      if (key === 'r') resetTimer();
-      if (key === '1') applyPreset(1);
-      if (key === '2') applyPreset(2);
-      if (key === '5') applyPreset(5);
-      if (key === 'f') enterFullScreen();
+      updateStageLabels();
+      updateMainDisplay();
     }
 
-    minutesInput.addEventListener('input', () => {
-      if (!isRunning) syncTimerFromInput();
-    });
+    startSequenceButton.addEventListener("click", startSequence);
+    pauseButton.addEventListener("click", pauseSequence);
+    resetButton.addEventListener("click", resetSequence);
+    skipButton.addEventListener("click", skipStage);
+    stopSoundButton.addEventListener("click", stopAlarm);
 
-    learningQuestion.addEventListener('input', () => {
-      refreshAutoFit();
-      saveState();
-    });
+    jumpThinkButton.addEventListener("click", () => setStage(0));
+    jumpPairButton.addEventListener("click", () => setStage(1));
+    jumpShareButton.addEventListener("click", () => setStage(2));
 
-    activityInstructions.addEventListener('input', () => {
-      refreshAutoFit();
-      saveState();
-    });
+    thinkMinusButton.addEventListener("click", () => adjustStage("think", -15));
+    thinkPlusButton.addEventListener("click", () => adjustStage("think", 15));
+    pairMinusButton.addEventListener("click", () => adjustStage("pair", -15));
+    pairPlusButton.addEventListener("click", () => adjustStage("pair", 15));
+    shareMinusButton.addEventListener("click", () => adjustStage("share", -15));
+    sharePlusButton.addEventListener("click", () => adjustStage("share", 15));
 
-    window.addEventListener('resize', refreshAutoFit);
-    window.addEventListener('keydown', handleKeyboardShortcuts);
-
-    presetButtons.forEach(button => {
-      button.addEventListener('click', () => {
-        applyPreset(parseInt(button.dataset.minutes, 10));
-      });
-    });
-
-    startTimerButton.addEventListener('click', startTimer);
-    pauseTimerButton.addEventListener('click', pauseTimer);
-    resetTimerButton.addEventListener('click', resetTimer);
-    stopBeepButton.addEventListener('click', () => {
-      stopBeeping();
-      stopTimerInterval();
-      timerStatus.textContent = remainingSeconds === 0 ? 'Alarm stopped.' : 'Timer stopped.';
-    });
-
-    loadState();
-    updateDateTime();
-    setInterval(updateDateTime, 1000);
-
-    updateDisplay();
-    updateTimerBar();
-    updateLastThirtyWarning();
-
-    requestAnimationFrame(() => {
-      refreshAutoFit();
-    });
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
-      recognition.lang = 'en-GB';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      let activeTarget = null;
-      let activeButton = null;
-
-      function startDictation(targetElement, buttonElement) {
-        activeTarget = targetElement;
-        activeButton = buttonElement;
-        targetElement.focus();
-
-        try {
-          recognition.start();
-        } catch (error) {}
-      }
-
-      dictateQuestionButton.addEventListener('click', () => {
-        startDictation(learningQuestion, dictateQuestionButton);
-      });
-
-      dictateActivityButton.addEventListener('click', () => {
-        startDictation(activityInstructions, dictateActivityButton);
-      });
-
-      recognition.addEventListener('start', () => {
-        dictateQuestionButton.disabled = true;
-        dictateActivityButton.disabled = true;
-
-        if (activeButton) {
-          activeButton.textContent = 'Listening...';
-        }
-      });
-
-      recognition.addEventListener('result', (event) => {
-        const transcript = event.results[0][0].transcript.trim();
-
-        if (activeTarget) {
-          if (activeTarget.value.trim() !== '') {
-            activeTarget.value += '\n' + transcript;
-          } else {
-            activeTarget.value = transcript;
-          }
-        }
-
-        refreshAutoFit();
-        saveState();
-      });
-
-      recognition.addEventListener('end', () => {
-        dictateQuestionButton.disabled = false;
-        dictateActivityButton.disabled = false;
-        dictateQuestionButton.textContent = '🎤 Dictate';
-        dictateActivityButton.textContent = '🎤 Dictate';
-        activeTarget = null;
-        activeButton = null;
-      });
-    } else {
-      dictateQuestionButton.disabled = true;
-      dictateActivityButton.disabled = true;
-    }
+    updateStageLabels();
+    updateMainDisplay();
   </script>
 </body>
 </html>
